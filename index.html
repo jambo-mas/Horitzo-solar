@@ -2,20 +2,20 @@
 <html lang="ca">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#111418">
 <title>Horitzó Solar</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <style>
-:root{--bg:#111418;--panel:#1b2027;--line:#2c333d;--txt:#e8ecf1;--mut:#9aa5b1;--acc:#f5b301;--ok:#3ccf6e;--bad:#ff5a5a;--blue:#4ea1ff}
+:root{--bg:#111418;--panel:#1b2027;--line:#2c333d;--txt:#e8ecf1;--mut:#9aa5b1;--acc:#f5b301;--ok:#3ccf6e;--bad:#ff5a5a;--blue:#4ea1ff;--tree:#3ccf6e}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow:hidden}
 #app{display:flex;flex-direction:column;height:100%}
 main{flex:1;position:relative;overflow:hidden}
-.view{position:absolute;inset:0;display:none;overflow-y:auto;padding:14px 14px 24px}
+.view{position:absolute;inset:0;display:none;overflow-y:auto;padding:14px 14px 28px}
 .view.on{display:block}
-#v-mesura{padding:0;overflow:hidden;background:#000}
+#v-mesura{padding:0;overflow:hidden;background:#000;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 nav{display:flex;background:var(--panel);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 nav button{flex:1;background:none;border:0;color:var(--mut);padding:9px 2px 8px;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:2px}
 nav button span{font-size:19px;line-height:1}
@@ -24,50 +24,128 @@ h2{margin:4px 0 10px;font-size:18px}
 h3{margin:18px 0 8px;font-size:15px;color:var(--acc)}
 p,li{color:var(--mut)}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+.card>h3:first-child{margin-top:0}
 button.b{background:#2a313b;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:11px 14px;font-size:15px;width:100%;margin:5px 0;text-align:left}
 button.b.pri{background:var(--acc);color:#111;border-color:var(--acc);font-weight:600;text-align:center}
 button.b.dang{color:var(--bad)}
+button.b:disabled{opacity:.5}
 .row{display:flex;gap:8px;align-items:center}
 .row>*{flex:1}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.chips button{flex:1;background:#2a313b;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:7px 0;font-size:13px}
+.chips button.on{background:var(--acc);color:#111;border-color:var(--acc)}
 label{display:block;color:var(--mut);font-size:13px;margin:8px 0 3px}
+label.chk{display:flex;gap:8px;align-items:center;color:var(--txt);font-size:14px;margin:10px 0}
 input,select{width:100%;background:#0d1014;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:9px;font-size:15px}
-input[type=checkbox]{width:auto}
+input:disabled{opacity:.5}
+input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:var(--acc)}
 small{color:var(--mut)}
 a{color:var(--blue)}
-/* Mesura */
+.note{font-size:12px;color:var(--mut);margin-top:6px}
+/* ---- Mesura ---- */
 #video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-#cross{position:absolute;left:50%;top:50%;width:70px;height:70px;transform:translate(-50%,-50%);pointer-events:none}
-#cross:before,#cross:after{content:"";position:absolute;background:var(--acc);box-shadow:0 0 2px #000}
+#ar{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#cross{position:absolute;left:50%;top:50%;width:70px;height:70px;transform:translate(-50%,-50%);pointer-events:none;--c:var(--acc)}
+#cross.tree{--c:var(--tree)}
+#cross:before,#cross:after{content:"";position:absolute;background:var(--c);box-shadow:0 0 2px #000}
 #cross:before{left:0;right:0;top:50%;height:2px;margin-top:-1px}
 #cross:after{top:0;bottom:0;left:50%;width:2px;margin-left:-1px}
-#cross i{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border:2px solid var(--acc);border-radius:50%}
-#hud{position:absolute;top:0;left:0;right:0;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top));background:linear-gradient(#000c,#0000);display:flex;justify-content:space-between;align-items:flex-start;font-variant-numeric:tabular-nums}
+#cross i{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border:2px solid var(--c);border-radius:50%}
+#guides{position:absolute;inset:0;pointer-events:none;display:none}
+#guides:before,#guides:after{content:"";position:absolute;top:0;bottom:0;width:2px;background:#ff5af0;box-shadow:0 0 3px #000}
+#guides:before{left:10%}#guides:after{left:90%}
+#hud{position:absolute;top:0;left:0;right:0;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top));background:linear-gradient(#000c,#0000);display:flex;justify-content:space-between;align-items:flex-start;font-variant-numeric:tabular-nums;pointer-events:none}
 #hud .big{font-size:26px;font-weight:700}
 #hud .lab{font-size:11px;color:#ccc;text-transform:uppercase;letter-spacing:.05em}
+#hud .proj{font-size:12px;color:#fff;max-width:34vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0 auto 2px}
 #stab{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--bad);margin-right:5px;vertical-align:middle}
+#tools{position:absolute;right:8px;top:30%;display:flex;flex-direction:column;gap:10px}
+#tools button{width:52px;height:52px;border-radius:50%;background:#000a;color:#fff;border:1px solid #fff5;font-size:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+#tools button small{font-size:9px;color:#ddd;margin-top:2px}
+#tools button.on{background:#f5b301cc;border-color:#fff;color:#111}
+#tools button.on small{color:#111}
+#tools button#tTree.on{background:#3ccf6ecc}
 #bottom{position:absolute;left:0;right:0;bottom:0;padding:8px 10px 10px;background:linear-gradient(#0000,#000d 30%)}
 #strip{width:100%;height:90px;display:block;border-radius:8px;background:#0009}
 #ctrls{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:8px}
 #ctrls button{background:#000a;color:#fff;border:1px solid #fff5;border-radius:12px;padding:10px 12px;font-size:14px;min-width:84px}
-#shoot{width:76px;height:76px;border-radius:50% !important;background:var(--acc) !important;border:4px solid #fff !important;color:#111 !important;font-weight:700;min-width:0 !important;padding:0 !important;font-size:13px !important}
+#shoot{width:76px;height:76px;border-radius:50% !important;background:var(--acc) !important;border:4px solid #fff !important;color:#111 !important;font-weight:700;min-width:0 !important;padding:0 !important;font-size:12px !important;touch-action:none;line-height:1.1}
 #shoot:active{transform:scale(.93)}
-#start{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;background:var(--bg);z-index:5}
+#shoot.rec{background:var(--bad) !important;color:#fff !important;animation:pulse 1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 10px #ff5a5a44}}
+#hint{text-align:center;font-size:11px;color:#ccc;margin-top:4px}
+#modeBar{position:absolute;left:0;right:0;bottom:0;padding:12px 12px 14px;background:#000d;display:none;color:#fff;font-size:14px}
+#modeBar small{color:#ccc}
+#modeBtns{display:flex;gap:8px;margin-top:8px}
+#modeBtns button{flex:1;margin:0;text-align:center}
+#start{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;background:var(--bg);z-index:5;overflow:auto}
 #start h1{font-size:24px;margin:8px 0}
-#msg{position:absolute;left:50%;top:26%;transform:translateX(-50%);background:#000c;color:#fff;padding:8px 14px;border-radius:10px;font-size:14px;display:none;z-index:4;max-width:86%;text-align:center}
-#warn{position:absolute;left:10px;right:10px;top:86px;background:#5a1e1ecc;color:#fff;padding:8px 10px;border-radius:8px;font-size:13px;display:none}
-/* Punts */
+#start ul{text-align:left;max-width:340px;padding-left:20px;font-size:14px}
+#warn{position:absolute;left:10px;right:70px;top:86px;background:#5a1e1ecc;color:#fff;padding:8px 10px;border-radius:8px;font-size:13px;display:none;pointer-events:none}
+/* Avisos: fora de les pantalles perquè es vegin a totes */
+#msg{position:fixed;left:50%;top:22%;transform:translateX(-50%);background:#000e;color:#fff;padding:9px 14px;border-radius:10px;font-size:14px;display:none;z-index:40;max-width:90%;text-align:center;border:1px solid #fff3}
+#msg button{margin-left:10px;background:var(--acc);color:#111;border:0;border-radius:6px;padding:4px 10px;font-weight:600}
+#upd{position:fixed;left:10px;right:10px;top:max(10px,env(safe-area-inset-top));background:var(--blue);color:#fff;padding:10px 12px;border-radius:10px;display:none;align-items:center;gap:10px;z-index:50;font-size:14px}
+#upd button{background:#fff;color:#111;border:0;border-radius:6px;padding:6px 10px;font-weight:600;flex:none}
+/* ---- Taules ---- */
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 td,th{padding:5px 4px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}
+th{color:var(--mut);font-weight:500;font-size:12px}
 td input{padding:6px;font-size:14px}
-td button{background:none;border:0;color:var(--bad);font-size:18px}
+td button{background:none;border:0;color:var(--bad);font-size:18px;padding:2px 4px}
+td button.typ{font-size:18px;color:var(--txt)}
+td img{width:38px;height:38px;object-fit:cover;border-radius:6px;display:block}
+#monthTbl td{font-size:13px;padding:6px 3px}
+.bar{height:6px;border-radius:3px;background:#2c333d;overflow:hidden;margin-top:3px}
+.bar i{display:block;height:100%;background:var(--bad)}
 #chart{width:100%;height:330px;display:block;background:#0d1014;border-radius:10px}
+#panoWrap{overflow-x:auto;overflow-y:hidden;border-radius:10px;background:#0d1014;-webkit-overflow-scrolling:touch}
+#panoCv{display:block}
+.row2{display:flex;gap:8px}.row2 .b{flex:1;width:auto;text-align:center}.row2 .b.sq{flex:0 0 58px}
 .legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--mut);margin-top:6px}
 .legend b{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:4px}
-.stat{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--line)}
-.stat:last-child{border:0}
-.modal{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;z-index:20;padding:20px}
-.modal .card{max-width:420px;width:100%}
+.stat{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--line)}
+.stat span{color:var(--mut)}
+.stat b{text-align:right}
+.stat:last-of-type{border:0}
+.big-stat{display:flex;gap:8px;margin-bottom:10px}
+.big-stat div{flex:1;background:#0d1014;border-radius:10px;padding:10px;text-align:center}
+.big-stat b{display:block;font-size:22px}
+.big-stat small{font-size:11px}
+.calrow{display:flex;justify-content:space-between;align-items:center;font-size:13px;padding:4px 0;border-bottom:1px solid var(--line)}
+.calrow button{background:none;border:0;color:var(--bad);font-size:16px}
+.modal{position:fixed;inset:0;background:#000d;display:none;align-items:center;justify-content:center;z-index:30;padding:16px;flex-direction:column}
+.modal img{max-width:100%;max-height:75vh;border-radius:10px}
+.modal p{color:#fff;text-align:center}
 code{background:#0d1014;padding:2px 4px;border-radius:4px;word-break:break-all;font-size:12px}
+#printArea{display:none}
+/* ---- Tutorial ---- */
+#tut{position:fixed;inset:0;background:#000c;display:none;align-items:center;justify-content:center;z-index:60;padding:14px}
+#tut .tc{background:var(--panel);border:1px solid var(--line);border-radius:16px;max-width:440px;width:100%;max-height:92vh;display:flex;flex-direction:column;overflow:hidden}
+#tut .th{display:flex;justify-content:space-between;align-items:center;padding:10px 12px 0}
+#tut .th small{color:var(--mut)}
+#tutSkip{background:none;border:0;color:var(--mut);font-size:14px;padding:6px 4px}
+#tutBody{padding:4px 16px 8px;overflow-y:auto;flex:1}
+#tutBody h2{font-size:20px;margin:6px 0 8px}
+#tutBody p,#tutBody li{color:#c9d1da;font-size:14.5px;line-height:1.5}
+#tutBody ul{padding-left:20px;margin:6px 0}
+#tutBody svg{display:block;width:100%;height:auto;margin:6px 0 4px}
+#tutBody .big{font-size:52px;text-align:center;margin:6px 0 0}
+.eq{background:#0d1014;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:8px 0;font-family:ui-monospace,Consolas,monospace;font-size:13px;color:var(--txt);overflow-x:auto;white-space:nowrap}
+.eq small{font-family:system-ui,sans-serif;color:var(--mut);white-space:normal;display:block;margin-top:3px;font-size:12px}
+.tip{background:#f5b30118;border-left:3px solid var(--acc);padding:6px 10px;border-radius:6px;font-size:13.5px;color:#e8ecf1;margin:8px 0}
+#tutDots{display:flex;gap:6px;justify-content:center;padding:6px 0}
+#tutDots i{width:8px;height:8px;border-radius:50%;background:var(--line);transition:width .2s}
+#tutDots i.on{background:var(--acc);width:20px;border-radius:4px}
+#tut .tf{display:flex;gap:8px;padding:6px 14px 14px}
+#tut .tf button{margin:0;text-align:center}
+@media print{
+  html,body{overflow:visible;height:auto;background:#fff}
+  body>*{display:none !important}
+  #printArea{display:block !important}
+  #printArea img{width:100%}
+  @page{size:A4;margin:8mm}
+}
 </style>
 </head>
 <body>
@@ -76,14 +154,21 @@ code{background:#0d1014;padding:2px 4px;border-radius:4px;word-break:break-all;f
   <!-- ===== MESURA ===== -->
   <section class="view on" id="v-mesura">
     <video id="video" playsinline muted autoplay></video>
+    <canvas id="ar"></canvas>
+    <div id="guides"></div>
     <div id="cross"><i></i></div>
     <div id="hud">
       <div><div class="lab">Azimut (nord geogràfic)</div><div class="big" id="hAz">—</div><div class="lab" id="hAzDir"></div></div>
-      <div style="text-align:center"><div class="lab"><span id="stab"></span><span id="stabTxt">estabilitat</span></div><div class="lab" id="hN">0 punts</div><div class="lab" id="hCal"></div></div>
+      <div style="text-align:center"><div class="proj" id="hProj"></div><div class="lab"><span id="stab"></span><span id="stabTxt">estabilitat</span></div><div class="lab" id="hN">0 punts</div><div class="lab" id="hCal"></div></div>
       <div style="text-align:right"><div class="lab">Elevació</div><div class="big" id="hEl">—</div><div class="lab" id="hHor"></div></div>
     </div>
+    <div id="tools">
+      <button id="tAr" title="Recorregut del sol sobre la càmera">🌞<small>Sol</small></button>
+      <button id="tTree" title="Marcar els punts com a arbre caducifoli">🌳<small>Arbre</small></button>
+      <button id="tRef" title="Fita de referència per comprovar la brúixola">📍<small>Fita</small></button>
+      <button id="tPano" title="Construir la panoràmica mentre apuntes">🖼<small>Pano</small></button>
+    </div>
     <div id="warn"></div>
-    <div id="msg"></div>
     <div id="bottom">
       <canvas id="strip"></canvas>
       <div id="ctrls">
@@ -91,63 +176,101 @@ code{background:#0d1014;padding:2px 4px;border-radius:4px;word-break:break-all;f
         <button id="shoot">CAPTURA</button>
         <button id="btnSun">☀ Calibrar</button>
       </div>
+      <div id="hint">Toca per capturar un punt · Mantén premut i resegueix la silueta per escombrar</div>
     </div>
+    <div id="modeBar"><div id="modeTxt"></div><div id="modeBtns"></div></div>
     <div id="start">
       <div style="font-size:54px">☀️⛰️</div>
       <h1>Horitzó Solar</h1>
-      <p>Mesura el perfil d'ombres (horitzó) d'una ubicació amb la càmera, la brúixola i l'inclinòmetre del mòbil, i exporta'l per a PVGIS, PVsyst, SAM o CSV.</p>
+      <p>Mesura les ombres (perfil d'horitzó) d'on vols posar plaques solars amb la càmera, la brúixola i l'inclinòmetre del mòbil.</p>
+      <ul>
+        <li>🌞 Veuràs el recorregut del sol sobre la càmera.</li>
+        <li>✍️ Mantén premut el botó i resegueix la silueta.</li>
+        <li>📅 Hores de sol i pèrdues, mes a mes.</li>
+        <li>📄 Informe per compartir i fitxers per a PVGIS, PVsyst i SAM.</li>
+      </ul>
       <button class="b pri" id="btnStart" style="max-width:320px">Iniciar càmera i sensors</button>
       <p><small>Cal donar permís de càmera, orientació i ubicació.</small></p>
+      <button class="b" id="btnTut0" style="max-width:320px;text-align:center">❓ Com funciona? (tutorial)</button>
     </div>
   </section>
 
   <!-- ===== GRÀFIC ===== -->
   <section class="view" id="v-grafic">
-    <h2>Perfil d'horitzó i recorregut solar</h2>
+    <h2 id="gTitle">Perfil d'horitzó i recorregut solar</h2>
     <canvas id="chart"></canvas>
-    <div class="legend">
-      <span><b style="background:#8892a0"></b>Horitzó</span>
-      <span><b style="background:#ff8c3a"></b>21 juny</span>
-      <span><b style="background:#3ccf6e"></b>Equinoccis</span>
-      <span><b style="background:#4ea1ff"></b>21 des.</span>
-      <span>Hores = hora solar</span>
+    <div class="legend" id="legend"></div>
+    <label class="chk"><input type="checkbox" id="chMonths"> Recorregut del sol el dia 21 de cada mes</label>
+    <label class="chk"><input type="checkbox" id="chClock"> Hora oficial (rellotge), no hora solar</label>
+
+    <div class="card" id="panoCard">
+      <h3>🖼 Panoràmica amb el sol</h3>
+      <div id="panoWrap"><canvas id="panoCv"></canvas></div>
+      <div class="note" id="panoInfo"></div>
+      <div class="row2"><button class="b pri" id="btnPanoShare">📤 Compartir panoràmica</button><button class="b sq" id="btnPanoDel" title="Esborrar la panoràmica">🗑</button></div>
     </div>
-    <div class="card" style="margin-top:12px" id="stats"></div>
-    <button class="b" id="btnPng">⬇ Descarregar gràfic (PNG)</button>
+
+    <div class="card">
+      <h3>Les plaques</h3>
+      <div class="row">
+        <div><label>Inclinació (°)</label><input id="tilt" type="number" step="1" min="0" max="90" inputmode="decimal"></div>
+        <div><label>Orientació, azimut (°)</label><input id="paz" type="number" step="1" min="0" max="360" inputmode="decimal"></div>
+      </div>
+      <div class="chips" id="pazChips"><button data-a="90">E</button><button data-a="135">SE</button><button data-a="180">S</button><button data-a="225">SO</button><button data-a="270">O</button></div>
+      <div class="row">
+        <div><label>Potència (kWp)</label><input id="kwp" type="number" step="0.1" min="0.1" inputmode="decimal"></div>
+        <div><label>Pèrdues del sistema (%)</label><input id="loss" type="number" step="1" min="0" max="50" inputmode="decimal"></div>
+      </div>
+      <div class="note">Azimut: 180° = Sud, 90° = Est, 270° = Oest. La potència i les pèrdues s'utilitzen per al càlcul de PVGIS.</div>
+    </div>
+
+    <div class="card" id="stats"></div>
+    <div class="card">
+      <h3>Mes a mes</h3>
+      <div id="monthWrap"></div>
+    </div>
+    <button class="b pri" id="btnReport">📄 Informe per compartir (imatge)</button>
+    <button class="b" id="btnPrint">🖨 Imprimir o desar l'informe en PDF</button>
+    <button class="b" id="btnPng">⬇ Només el gràfic (PNG)</button>
   </section>
 
   <!-- ===== PUNTS ===== -->
   <section class="view" id="v-punts">
     <h2>Punts capturats</h2>
-    <p><small>Azimut respecte al nord geogràfic (0° = N, 90° = E, 180° = S, 270° = O). Pots editar els valors o esborrar punts.</small></p>
-    <table><thead><tr><th>#</th><th>Azimut °</th><th>Elevació °</th><th></th></tr></thead><tbody id="ptBody"></tbody></table>
+    <p><small>Azimut respecte al nord geogràfic (0° = N, 90° = E, 180° = S, 270° = O). Toca 🏠/🌳 per canviar el tipus d'obstacle. Els arbres caducifolis deixen passar part del sol a l'hivern.</small></p>
+    <table><thead><tr><th>#</th><th>Azimut °</th><th>Elev. °</th><th>Tipus</th><th></th><th></th></tr></thead><tbody id="ptBody"></tbody></table>
     <button class="b" id="btnAddPt">＋ Afegir punt manual</button>
+    <button class="b" id="btnUndo2">↶ Desfer l'últim canvi</button>
     <button class="b dang" id="btnClear">🗑 Esborrar tots els punts</button>
   </section>
 
   <!-- ===== EXPORTA ===== -->
   <section class="view" id="v-exporta">
     <h2>Exportar</h2>
+    <label class="chk" id="shareWrap" style="display:none"><input type="checkbox" id="share"> Compartir els fitxers (WhatsApp, correu…) en lloc de descarregar-los</label>
     <div class="card">
-      <h3 style="margin-top:0">PVGIS</h3>
+      <h3>PVGIS</h3>
       <label>Pas angular del perfil</label>
-      <select id="pvStep"><option value="1">1° (360 valors)</option><option value="2">2° (180 valors)</option><option value="5" selected>5° (72 valors)</option><option value="7.5">7,5° (48 valors)</option><option value="10">10° (36 valors)</option></select>
+      <select id="pvStep"><option value="1">1° (360 valors)</option><option value="2">2° (180 valors)</option><option value="5">5° (72 valors)</option><option value="7.5">7,5° (48 valors)</option><option value="10">10° (36 valors)</option></select>
       <button class="b pri" id="exPvgis">⬇ Fitxer d'horitzó PVGIS (.txt)</button>
       <button class="b" id="exPvgisCopy">📋 Copiar valors per a «userhorizon» (API)</button>
-      <button class="b" id="exPvgisApi">🌐 Calcular a PVGIS (API, 1 kWp)</button>
-      <small>Format: alçades de l'horitzó en graus a azimuts equiespaiats, començant pel Nord i en sentit horari. Al web de PVGIS: «Horitzó calculat → Carregar fitxer d'horitzó». Si la teva versió de PVGIS demana dues columnes, fes servir el CSV genèric.</small>
+      <div class="note" id="pvPanel"></div>
+      <label class="chk"><input type="checkbox" id="pvOpt"> Que PVGIS triï els angles òptims</label>
+      <button class="b" id="exPvgisApi">🌐 Producció a PVGIS amb el meu horitzó</button>
+      <button class="b" id="exPvgisApi0">🌐 Producció a PVGIS sense obstacles (per comparar)</button>
+      <div class="note">Compara la línia <code>E_y</code> (kWh/any) dels dos resultats: la diferència és el que perds per les ombres. Al web de PVGIS: «Horitzó calculat → Carregar fitxer d'horitzó».</div>
     </div>
     <div class="card">
-      <h3 style="margin-top:0">Altres programes</h3>
+      <h3>Altres programes</h3>
       <button class="b" id="exPvsyst">⬇ PVsyst (horitzó CSV, Sud = 0°)</button>
       <button class="b" id="exSam">⬇ SAM (taula de pèrdues azimut × altitud)</button>
       <button class="b" id="exCsv">⬇ CSV genèric (1°, Nord = 0°)</button>
       <button class="b" id="exRaw">⬇ CSV de punts mesurats</button>
     </div>
     <div class="card">
-      <h3 style="margin-top:0">Projecte</h3>
-      <button class="b" id="exJson">💾 Desar projecte (.json)</button>
-      <button class="b" id="imJson">📂 Obrir projecte (.json)</button>
+      <h3>Projecte</h3>
+      <button class="b" id="exJson">💾 Desar el projecte (.json, amb fotos)</button>
+      <button class="b" id="imJson">📂 Obrir un projecte (.json) com a projecte nou</button>
       <input type="file" id="fileIn" accept=".json,application/json" style="display:none">
     </div>
   </section>
@@ -156,47 +279,74 @@ code{background:#0d1014;padding:2px 4px;border-radius:4px;word-break:break-all;f
   <section class="view" id="v-ajustos">
     <h2>Ajustos i calibratge</h2>
     <div class="card">
-      <h3 style="margin-top:0">Ubicació</h3>
-      <div class="row"><div><label>Latitud</label><input id="lat" type="number" step="0.00001" inputmode="decimal"></div><div><label>Longitud</label><input id="lon" type="number" step="0.00001" inputmode="decimal"></div></div>
+      <h3>Projectes</h3>
+      <select id="projSel"></select>
+      <div class="row"><button class="b" id="pNew">＋ Nou</button><button class="b" id="pDup">⧉ Duplicar</button></div>
+      <button class="b dang" id="pDel">🗑 Esborrar aquest projecte</button>
+    </div>
+    <div class="card">
+      <h3>Ubicació</h3>
+      <label>Nom de l'emplaçament</label><input id="name" placeholder="p. ex. Teulada casa" autocomplete="off">
+      <div class="row"><div><label>Latitud</label><input id="lat" autocomplete="off" type="number" step="0.00001" inputmode="decimal"></div><div><label>Longitud</label><input id="lon" autocomplete="off" type="number" step="0.00001" inputmode="decimal"></div></div>
       <button class="b" id="btnGps">📍 Obtenir del GPS</button>
-      <label>Nom de l'emplaçament (per als fitxers)</label><input id="site" placeholder="p. ex. Teulada casa">
+      <div class="note" id="mapLink"></div>
     </div>
     <div class="card">
-      <h3 style="margin-top:0">Correcció de l'azimut</h3>
+      <h3>Correcció de l'azimut</h3>
       <label>Mètode</label>
-      <select id="azMode"><option value="decl">Declinació magnètica (manual)</option><option value="sun">Calibratge amb el sol (recomanat)</option></select>
-      <label>Declinació magnètica (° , positiu = Est)</label>
+      <select id="azMode"><option value="decl">Declinació magnètica</option><option value="sun">Calibratge amb el sol (recomanat)</option></select>
+      <label class="chk"><input type="checkbox" id="declAuto"> Declinació automàtica (model WMM2025)</label>
+      <label>Declinació magnètica (°, positiu = Est)</label>
       <input id="decl" type="number" step="0.1" inputmode="decimal">
-      <small>Catalunya i la Península (2026): aproximadament de +0,5° a +2° E. Valor exacte: <a href="https://www.ngdc.noaa.gov/geomag/calculators/magcalc.shtml#declination" target="_blank" rel="noopener">calculadora NOAA</a>.</small>
-      <div id="sunInfo" style="margin-top:10px"></div>
+      <div class="note" id="declInfo"></div>
+      <h3>Calibratges amb el sol</h3>
+      <div id="sunList"></div>
+      <div class="note">Se'n fa la mitjana. És millor calibrar amb el sol baix (per sota de 35–40°) i fer-ho 2 o 3 vegades. Recalibra si canvies de lloc o de mòbil.</div>
       <button class="b" id="btnSun2">☀ Calibrar amb el sol ara</button>
-      <button class="b" id="btnSunReset">Esborrar el calibratge solar</button>
-      <label>Correcció de l'elevació (°)</label>
+      <button class="b" id="btnSunReset">Esborrar tots els calibratges solars</button>
+      <label>Correcció de l'elevació (°), si no hi ha calibratge solar</label>
       <input id="elOff" type="number" step="0.1" inputmode="decimal">
-      <small>S'aplica automàticament amb el calibratge solar. També la pots posar a mà.</small>
     </div>
     <div class="card">
-      <h3 style="margin-top:0">Càlcul del perfil</h3>
+      <h3>Fita de referència</h3>
+      <div class="note" id="refInfo"></div>
+      <button class="b" id="btnRef">📍 Desar o comprovar la fita</button>
+      <button class="b" id="btnRefDel">Esborrar la fita i la compensació</button>
+    </div>
+    <div class="card">
+      <h3>Càlcul del perfil</h3>
       <label>Buits sense mesura més grans de (°)</label>
       <input id="maxGap" type="number" step="1" inputmode="numeric">
       <label>…es tracten com a</label>
       <select id="gapMode"><option value="interp">Interpolació lineal</option><option value="zero">Horitzó lliure (0°)</option></select>
+      <label>Transparència dels arbres caducifolis a l'hivern (%)</label>
+      <input id="treeTransp" type="number" step="5" min="0" max="100" inputmode="numeric">
+      <div class="note">Els punts marcats com a 🌳 deixen passar aquest percentatge del sol directe de novembre a març, quan no tenen fulles. A l'estiu tapen igual que un obstacle sòlid. Els fitxers d'exportació fan servir el perfil complet, amb fulles.</div>
+    </div>
+    <div class="card">
+      <h3>Càmera i sensors</h3>
+      <label class="chk"><input type="checkbox" id="ar"> Mostrar el recorregut del sol sobre la càmera</label>
+      <div class="note" id="fovInfo"></div>
+      <button class="b" id="btnFov">📐 Calibrar el camp de visió de la càmera</button>
+      <label class="chk"><input type="checkbox" id="photos"> Desar una foto petita amb cada captura</label>
       <label>Suavitzat dels sensors (mostres)</label>
       <input id="smooth" type="number" step="1" min="1" max="60" inputmode="numeric">
     </div>
     <div class="card">
-      <h3 style="margin-top:0">Com mesurar</h3>
+      <h3>Com mesurar</h3>
+      <button class="b" id="btnTut1">❓ Tornar a veure el tutorial</button>
       <ol style="padding-left:18px;margin:0">
-        <li>Situa't on aniran les plaques (o al centre del camp).</li>
+        <li>Situa't on aniran les plaques.</li>
         <li>Calibra la brúixola fent un «8» amb el mòbil. Allunya't de metalls, bigues i cotxes.</li>
-        <li>Recomanat: <b>☀ Calibrar</b> apuntant la creu al centre del sol (no el miris directament).</li>
-        <li>Gira lentament i, a cada canvi de silueta, apunta la creu a la <b>part més alta</b> de l'obstacle i prem <b>CAPTURA</b> quan el punt estigui verd.</li>
-        <li>On no hi hagi obstacles, captura el punt de l'horitzó visible (muntanyes) o deixa-hi un buit.</li>
-        <li>Dóna prioritat a l'arc est → sud → oest. Els punts poden anar en qualsevol ordre.</li>
-        <li>Revisa el resultat a <b>Gràfic</b> i exporta'l.</li>
+        <li>Prem <b>☀ Calibrar</b> i apunta la creu al centre del sol (no el miris directament). Fes-ho 2 o 3 vegades si pots.</li>
+        <li>Prem <b>📍 Fita</b> i desa un detall fix (una xemeneia, una antena).</li>
+        <li><b>Mantén premut CAPTURA</b> i resegueix la silueta d'est a oest passant pel sud. També pots tocar el botó per capturar punts solts quan el punt estigui verd.</li>
+        <li>Per als arbres de fulla caduca, activa <b>🌳</b> abans de capturar-los.</li>
+        <li>En acabar, torna a la fita i prem <b>Comprovar</b>.</li>
+        <li>Mira <b>Gràfic</b>: hores de sol i pèrdues de cada mes. Comparteix l'informe.</li>
       </ol>
     </div>
-    <p><small>Horitzó Solar v1.0 · Les dades es desen només en aquest dispositiu.</small></p>
+    <p><small>Horitzó Solar v2.0 · Les dades es desen només en aquest dispositiu.</small></p>
   </section>
 </main>
 <nav id="nav">
@@ -208,340 +358,19 @@ code{background:#0d1014;padding:2px 4px;border-radius:4px;word-break:break-all;f
 </nav>
 </div>
 
-<div class="modal" id="sunModal"><div class="card">
-  <h3 style="margin-top:0">☀ Calibratge amb el sol</h3>
-  <p>Apunta la creu al <b>centre del disc solar</b> a través de la pantalla. <b>No miris el sol directament.</b> Quan el punt d'estabilitat estigui verd, prem «Calibrar».</p>
-  <p id="sunNow"></p>
-  <div class="row"><button class="b" id="sunCancel">Cancel·lar</button><button class="b pri" id="sunOk">Calibrar</button></div>
+<div id="msg"></div>
+<div id="upd"><span style="flex:1">Hi ha una versió nova de l'app.</span><button id="updBtn">Actualitzar</button></div>
+<div class="modal" id="photoModal"><img id="photoImg" alt="Foto del punt"><p id="photoTxt"></p><button class="b" style="max-width:300px" id="photoClose">Tancar</button></div>
+<div id="tut" role="dialog" aria-modal="true" aria-label="Tutorial"><div class="tc">
+  <div class="th"><small id="tutStep"></small><button id="tutSkip">Saltar ✕</button></div>
+  <div id="tutBody"></div>
+  <div id="tutDots"></div>
+  <div class="tf"><button class="b" id="tutPrev">← Enrere</button><button class="b pri" id="tutNext">Següent →</button></div>
 </div></div>
+<div id="printArea"><img id="printImg" alt="Informe"></div>
 
-<script>
-'use strict';
-const D2R=Math.PI/180, R2D=180/Math.PI;
-const $=id=>document.getElementById(id);
-const norm360=a=>((a%360)+360)%360;
-const wrap180=a=>{a=norm360(a);return a>180?a-360:a};
-const fmt=(x,d=1)=>(x==null||isNaN(x))?'—':x.toFixed(d);
-const dirName=az=>['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSO','SO','OSO','O','ONO','NO','NNO'][Math.round(norm360(az)/22.5)%16];
-
-/* ---------- Estat ---------- */
-const DEF={points:[],lat:null,lon:null,site:'',azMode:'decl',decl:1.5,sunAzOff:null,sunCalInfo:null,elOff:0,maxGap:30,gapMode:'interp',smooth:12,pvStep:5};
-let S=Object.assign({},DEF,JSON.parse(localStorage.getItem('horitzo')||'{}'));
-const save=()=>localStorage.setItem('horitzo',JSON.stringify(S));
-const azCorr=()=>S.azMode==='sun'&&S.sunAzOff!=null?S.sunAzOff:(+S.decl||0);
-const trueAz=p=>norm360(p.magAz+azCorr());
-const corrEl=p=>p.el+(+S.elOff||0);
-
-/* ---------- Sensors ---------- */
-let buf=[];          // {t,x,y,z}
-let sensorAbs=false, lastEvt=0;
-function onOri(e){
-  if(e.alpha==null)return;
-  let a=e.alpha;
-  if(e.webkitCompassHeading!=null){a=360-e.webkitCompassHeading;sensorAbs=true}
-  else if(e.type==='deviceorientationabsolute'||e.absolute)sensorAbs=true;
-  const cA=Math.cos(a*D2R),sA=Math.sin(a*D2R),cB=Math.cos(e.beta*D2R),sB=Math.sin(e.beta*D2R),cG=Math.cos(e.gamma*D2R),sG=Math.sin(e.gamma*D2R);
-  // direcció de la càmera posterior (-Z del dispositiu) en coordenades terrestres (x=Est, y=Nord, z=Amunt)
-  const x=-cA*sG-sA*sB*cG, y=-sA*sG+cA*sB*cG, z=-cB*cG;
-  const t=performance.now(); lastEvt=t;
-  buf.push({t,x,y,z}); if(buf.length>120)buf.shift();
-}
-function current(){
-  const n=Math.max(1,Math.min(+S.smooth||12,buf.length));
-  const s=buf.slice(-n); if(!s.length)return null;
-  let x=0,y=0,z=0; s.forEach(v=>{x+=v.x;y+=v.y;z+=v.z});
-  const m=Math.hypot(x,y,z); x/=m;y/=m;z/=m;
-  let spread=0; s.forEach(v=>{const d=Math.acos(Math.min(1,v.x*x+v.y*y+v.z*z))*R2D; if(d>spread)spread=d});
-  return {magAz:norm360(Math.atan2(x,y)*R2D), el:Math.asin(Math.max(-1,Math.min(1,z)))*R2D, spread, n:s.length};
-}
-
-async function start(){
-  $('btnStart').disabled=true;
-  try{
-    if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission){await DeviceOrientationEvent.requestPermission()}
-  }catch(e){}
-  if('ondeviceorientationabsolute' in window) addEventListener('deviceorientationabsolute',onOri);
-  else addEventListener('deviceorientation',onOri);
-  try{
-    const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false});
-    $('video').srcObject=st;
-  }catch(e){toast('No s\'ha pogut obrir la càmera: '+e.message,4000)}
-  if(S.lat==null)gps(true);
-  try{ if('wakeLock' in navigator) await navigator.wakeLock.request('screen') }catch(e){}
-  $('start').style.display='none';
-  setTimeout(()=>{ if(!lastEvt)warn('No arriben dades dels sensors d\'orientació. Fes servir Chrome a Android, amb HTTPS.') },2500);
-  requestAnimationFrame(loop);
-}
-function gps(silent){
-  if(!navigator.geolocation){if(!silent)toast('GPS no disponible');return}
-  navigator.geolocation.getCurrentPosition(p=>{
-    S.lat=+p.coords.latitude.toFixed(5);S.lon=+p.coords.longitude.toFixed(5);save();fillSettings();
-    toast('Ubicació: '+S.lat+', '+S.lon+' (±'+Math.round(p.coords.accuracy)+' m)');
-  },e=>{if(!silent)toast('Error de GPS: '+e.message,3000)},{enableHighAccuracy:true,timeout:15000});
-}
-
-/* ---------- UI de mesura ---------- */
-let msgT;
-function toast(t,ms=1800){const m=$('msg');m.textContent=t;m.style.display='block';clearTimeout(msgT);msgT=setTimeout(()=>m.style.display='none',ms)}
-function warn(t){const w=$('warn');w.textContent=t||'';w.style.display=t?'block':'none'}
-
-function loop(){
-  const c=current();
-  if(c){
-    const az=norm360(c.magAz+azCorr()), el=c.el+(+S.elOff||0);
-    $('hAz').textContent=fmt(az)+'°'; $('hAzDir').textContent=dirName(az);
-    $('hEl').textContent=fmt(el)+'°';
-    $('hHor').textContent='perfil: '+fmt(Math.max(0,horizonAt(az)))+'°';
-    const ok=c.spread<0.6, mid=c.spread<1.5;
-    $('stab').style.background=ok?'var(--ok)':mid?'var(--acc)':'var(--bad)';
-    $('stabTxt').textContent=ok?'estable':mid?'quasi':'en moviment';
-    if(!sensorAbs&&lastEvt)warn('Atenció: el sensor no dona orientació absoluta (nord). Els azimuts no seran fiables.');
-    else if(performance.now()-lastEvt>1500&&lastEvt)warn('Els sensors no responen.');
-    else warn('');
-    drawStrip(az,el);
-  }
-  $('hN').textContent=S.points.length+' punts';
-  $('hCal').textContent=S.azMode==='sun'&&S.sunAzOff!=null?'☀ calibrat':'decl. '+fmt(+S.decl)+'°';
-  requestAnimationFrame(loop);
-}
-
-function capture(){
-  const c=current(); if(!c){toast('Sense dades de sensors');return}
-  if(c.spread>3){toast('Mantén el mòbil quiet');return}
-  S.points.push({magAz:+c.magAz.toFixed(2),el:+c.el.toFixed(2),t:Date.now()}); save();
-  if(navigator.vibrate)navigator.vibrate(35);
-  const az=norm360(c.magAz+azCorr());
-  toast('✓ Punt '+S.points.length+': '+fmt(az)+'° / '+fmt(c.el+(+S.elOff||0))+'°',1100);
-}
-
-function drawStrip(az,el){
-  const cv=$('strip'),dpr=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;
-  if(cv.width!==W*dpr){cv.width=W*dpr;cv.height=H*dpr}
-  const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
-  const span=80, yMax=Math.max(40,Math.ceil((el+10)/10)*10), yMin=-5;
-  const X=a=>W/2+wrap180(a-az)/span*W, Y=e=>H-6-(e-yMin)/(yMax-yMin)*(H-14);
-  g.strokeStyle='#ffffff22';g.fillStyle='#ccc';g.font='10px sans-serif';g.lineWidth=1;
-  for(let a=Math.ceil((az-span/2)/10)*10;a<=az+span/2;a+=10){const x=X(a);g.beginPath();g.moveTo(x,0);g.lineTo(x,H);g.stroke();
-    const n=norm360(a); g.fillText(n%45===0?dirName(n):n+'',x+2,10)}
-  g.strokeStyle='#ffffff55';g.beginPath();g.moveTo(0,Y(0));g.lineTo(W,Y(0));g.stroke();
-  // perfil
-  g.beginPath();for(let i=0;i<=W;i+=2){const a=az-span/2+i/W*span;const h=Math.max(0,horizonAt(a));i?g.lineTo(i,Y(h)):g.moveTo(i,Y(h))}
-  g.lineTo(W,H);g.lineTo(0,H);g.closePath();g.fillStyle='#8892a055';g.fill();g.strokeStyle='#c7cfd9';g.stroke();
-  // punts
-  g.fillStyle=getComputedStyle(document.body).getPropertyValue('--acc');
-  S.points.forEach(p=>{const d=wrap180(trueAz(p)-az);if(Math.abs(d)<=span/2){g.beginPath();g.arc(X(trueAz(p)),Y(corrEl(p)),3,0,7);g.fill()}});
-  // mira
-  g.strokeStyle='#fff';g.lineWidth=1.5;g.beginPath();g.arc(W/2,Y(el),5,0,7);g.stroke();
-  g.beginPath();g.moveTo(W/2,0);g.lineTo(W/2,H);g.strokeStyle='#ffffff88';g.stroke();
-}
-
-/* ---------- Perfil ---------- */
-function sortedPts(){return S.points.map(p=>({az:trueAz(p),el:corrEl(p)})).sort((a,b)=>a.az-b.az)}
-let _cache=null,_cacheKey='';
-function horizonAt(az){
-  const key=JSON.stringify([S.points.length,S.points[S.points.length-1],azCorr(),S.elOff,S.maxGap,S.gapMode,S._v]);
-  if(key!==_cacheKey){_cacheKey=key;_cache=sortedPts()}
-  const P=_cache,n=P.length; if(!n)return 0;
-  az=norm360(az);
-  if(n===1)return Math.abs(wrap180(az-P[0].az))<0.5?P[0].el:0;
-  let i=P.findIndex(p=>p.az>=az);
-  let a,b; if(i===-1){a=P[n-1];b=P[0]} else if(i===0){a=P[n-1];b=P[0]} else {a=P[i-1];b=P[i]}
-  const gap=norm360(b.az-a.az)||360, d=norm360(az-a.az);
-  if(b.az===az)return b.el;
-  if(gap>(+S.maxGap||30)&&S.gapMode==='zero')return 0;
-  return a.el+(b.el-a.el)*(d/gap);
-}
-function profile(step){const out=[];for(let a=0;a<360-1e-9;a+=step)out.push({az:a,h:Math.max(0,horizonAt(a))});return out}
-function coverage(){const P=sortedPts();if(P.length<2)return 0;let c=0;for(let i=0;i<P.length;i++){const g=norm360(P[(i+1)%P.length].az-P[i].az)||(P.length>1?0:360);if(g<=(+S.maxGap||30))c+=g}return Math.min(100,c/3.6)}
-
-/* ---------- Sol ---------- */
-function sunPos(date,lat,lon){
-  const jd=date.getTime()/864e5+2440587.5,T=(jd-2451545)/36525;
-  const L0=norm360(280.46646+T*(36000.76983+T*0.0003032));
-  const M=357.52911+T*(35999.05029-0.0001537*T), e=0.016708634-T*(0.000042037+0.0000001267*T);
-  const C=Math.sin(M*D2R)*(1.914602-T*(0.004817+0.000014*T))+Math.sin(2*M*D2R)*(0.019993-0.000101*T)+Math.sin(3*M*D2R)*0.000289;
-  const om=125.04-1934.136*T, lam=L0+C-0.00569-0.00478*Math.sin(om*D2R);
-  const eps=23+(26+(21.448-T*(46.815+T*(0.00059-T*0.001813)))/60)/60+0.00256*Math.cos(om*D2R);
-  const dec=Math.asin(Math.sin(eps*D2R)*Math.sin(lam*D2R))*R2D;
-  const y=Math.tan(eps*D2R/2)**2, l=L0*D2R, m=M*D2R;
-  const eot=4*R2D*(y*Math.sin(2*l)-2*e*Math.sin(m)+4*e*y*Math.sin(m)*Math.cos(2*l)-0.5*y*y*Math.sin(4*l)-1.25*e*e*Math.sin(2*m));
-  const min=date.getUTCHours()*60+date.getUTCMinutes()+date.getUTCSeconds()/60;
-  const ha=norm360((min+eot+4*lon)/4)-180;
-  const s=altAz(lat,dec,ha);
-  if(s.el>-1){const r=1.02/Math.tan((s.el+10.3/(s.el+5.11))*D2R)/60;s.el+=r}
-  return s;
-}
-function altAz(lat,dec,ha){
-  const la=lat*D2R,de=dec*D2R,h=ha*D2R;
-  const el=Math.asin(Math.sin(la)*Math.sin(de)+Math.cos(la)*Math.cos(de)*Math.cos(h))*R2D;
-  const az=norm360(Math.atan2(Math.sin(h),Math.cos(h)*Math.sin(la)-Math.tan(de)*Math.cos(la))*R2D+180);
-  return {el,az};
-}
-function beamLoss(){
-  if(S.lat==null)return null;
-  let tot=0,blk=0;
-  for(let d=0;d<365;d+=3){
-    const dec=23.44*Math.sin(2*Math.PI*(284+d)/365);
-    for(let ha=-180;ha<180;ha+=2.5){
-      const s=altAz(S.lat,dec,ha); if(s.el<=0.5)continue;
-      const sh=Math.sin(s.el*D2R), dni=Math.pow(0.7,Math.pow(1/sh,0.678));
-      const w=dni*sh; tot+=w; if(s.el<horizonAt(s.az))blk+=w;
-    }
-  }
-  return tot?blk/tot*100:0;
-}
-
-/* ---------- Gràfic ---------- */
-function drawChart(cv,Wp,Hp){
-  const dpr=cv===$('chart')?(devicePixelRatio||1):1;
-  const W=Wp||cv.clientWidth,H=Hp||cv.clientHeight;
-  cv.width=W*dpr;cv.height=H*dpr;
-  const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
-  g.fillStyle='#0d1014';g.fillRect(0,0,W,H);
-  const lat=S.lat!=null?S.lat:41.4;
-  const summer=lat>=0?23.44:-23.44;
-  const sunMax=altAz(lat,summer,0).el;
-  const hMax=Math.max(0,...profile(1).map(p=>p.h));
-  const yMax=Math.min(90,Math.ceil(Math.max(sunMax+5,hMax+10,30)/10)*10);
-  const L=34,R=10,T=12,B=26,pw=W-L-R,ph=H-T-B;
-  const X=a=>L+norm360(a)/360*pw, Y=e=>T+ph-e/yMax*ph;
-  g.font='11px sans-serif';g.lineWidth=1;
-  for(let a=0;a<=360;a+=30){g.strokeStyle='#ffffff18';g.beginPath();g.moveTo(L+a/360*pw,T);g.lineTo(L+a/360*pw,T+ph);g.stroke();
-    g.fillStyle='#9aa5b1';const t=a%90===0?['N','E','S','O','N'][a/90]:a+'';g.textAlign='center';g.fillText(t,L+a/360*pw,H-8)}
-  for(let e=0;e<=yMax;e+=10){g.strokeStyle='#ffffff18';g.beginPath();g.moveTo(L,Y(e));g.lineTo(L+pw,Y(e));g.stroke();g.fillStyle='#9aa5b1';g.textAlign='right';g.fillText(e+'°',L-4,Y(e)+4)}
-  // trajectòries solars
-  const paths=[[summer,'#ff8c3a'],[0,'#3ccf6e'],[-summer,'#4ea1ff']];
-  paths.forEach(([dec,col])=>{
-    g.strokeStyle=col;g.lineWidth=2;g.beginPath();let pen=false,prevX=null;
-    for(let ha=-180;ha<=180;ha+=1){const s=altAz(lat,dec,ha);if(s.el<0){pen=false;continue}
-      const x=X(s.az);if(pen&&Math.abs(x-prevX)>pw/2)pen=false;pen?g.lineTo(x,Y(s.el)):g.moveTo(x,Y(s.el));pen=true;prevX=x}
-    g.stroke();
-    g.fillStyle=col;g.textAlign='center';g.font='10px sans-serif';
-    for(let h=4;h<=20;h++){const s=altAz(lat,dec,(h-12)*15);if(s.el<1)continue;g.beginPath();g.arc(X(s.az),Y(s.el),2.5,0,7);g.fill();if(dec===summer||h%2===0)g.fillText(h+'h',X(s.az),Y(s.el)-5)}
-  });
-  // horitzó
-  g.beginPath();g.moveTo(L,Y(0));
-  for(let a=0;a<=360;a+=0.5)g.lineTo(X(a===360?359.999:a),Y(Math.max(0,horizonAt(a))));
-  g.lineTo(L+pw,Y(0));g.closePath();g.fillStyle='#8892a0aa';g.fill();g.strokeStyle='#dfe5ec';g.lineWidth=1.5;g.stroke();
-  g.fillStyle='#f5b301';sortedPts().forEach(p=>{g.beginPath();g.arc(X(p.az),Y(Math.max(0,p.el)),2.5,0,7);g.fill()});
-  g.strokeStyle='#ffffff55';g.strokeRect(L,T,pw,ph);
-  if(S.lat==null){g.fillStyle='#ff5a5a';g.textAlign='left';g.fillText('Sense ubicació: recorregut solar per a lat. 41,4° (posa-la a Ajustos)',L+6,T+14)}
-}
-function renderStats(){
-  const prof=profile(1),mx=prof.reduce((m,p)=>p.h>m.h?p:m,{h:0,az:0});
-  const bl=beamLoss();
-  $('stats').innerHTML=
-    `<div class="stat"><span>Punts</span><b>${S.points.length}</b></div>`+
-    `<div class="stat"><span>Cobertura (buits ≤ ${S.maxGap}°)</span><b>${fmt(coverage(),0)} %</b></div>`+
-    `<div class="stat"><span>Obstacle més alt</span><b>${fmt(mx.h)}° a ${fmt(mx.az,0)}° (${dirName(mx.az)})</b></div>`+
-    `<div class="stat"><span>Radiació directa bloquejada (aprox.)*</span><b>${bl==null?'cal ubicació':fmt(bl)+' %'}</b></div>`+
-    `<div class="stat"><span>Correcció d'azimut aplicada</span><b>${fmt(azCorr())}° (${S.azMode==='sun'&&S.sunAzOff!=null?'sol':'declinació'})</b></div>`+
-    `<small>* Sobre un pla horitzontal amb cel clar; només és orientatiu. Per a la producció real, fes servir PVGIS amb el fitxer exportat.</small>`;
-}
-
-/* ---------- Punts ---------- */
-function renderPoints(){
-  const rows=S.points.map((p,i)=>({p,i,az:trueAz(p)})).sort((a,b)=>a.az-b.az);
-  $('ptBody').innerHTML=rows.map((r,k)=>`<tr><td>${k+1}</td><td><input type="number" step="0.1" inputmode="decimal" data-i="${r.i}" data-f="az" value="${r.az.toFixed(1)}"></td><td><input type="number" step="0.1" inputmode="decimal" data-i="${r.i}" data-f="el" value="${corrEl(r.p).toFixed(1)}"></td><td><button data-del="${r.i}">✕</button></td></tr>`).join('')||'<tr><td colspan="4"><small>Encara no hi ha punts.</small></td></tr>';
-}
-$('ptBody').addEventListener('change',e=>{
-  const t=e.target,i=+t.dataset.i,v=parseFloat(t.value);if(isNaN(v))return;
-  if(t.dataset.f==='az')S.points[i].magAz=norm360(v-azCorr()); else S.points[i].el=v-(+S.elOff||0);
-  S._v=(S._v||0)+1;save();renderPoints();
-});
-$('ptBody').addEventListener('click',e=>{const d=e.target.dataset.del;if(d==null)return;S.points.splice(+d,1);S._v=(S._v||0)+1;save();renderPoints()});
-$('btnAddPt').onclick=()=>{const a=prompt('Azimut (°, nord geogràfic):');if(a==null)return;const el=prompt('Elevació (°):');if(el==null)return;
-  const A=parseFloat(a),E=parseFloat(el);if(isNaN(A)||isNaN(E))return;S.points.push({magAz:norm360(A-azCorr()),el:E-(+S.elOff||0),t:Date.now(),manual:true});save();renderPoints()};
-$('btnClear').onclick=()=>{if(confirm('Vols esborrar tots els punts?')){S.points=[];S._v=(S._v||0)+1;save();renderPoints()}};
-$('btnUndo').onclick=()=>{if(S.points.length){S.points.pop();S._v=(S._v||0)+1;save();toast('Últim punt esborrat')}};
-
-/* ---------- Calibratge solar ---------- */
-function openSun(){
-  if(S.lat==null){toast('Primer cal la ubicació (GPS o Ajustos)',2500);gps();return}
-  const s=sunPos(new Date(),S.lat,S.lon);
-  if(s.el<3){toast('El sol és massa baix o s\'ha post ('+fmt(s.el)+'°)',2800);return}
-  $('sunNow').innerHTML=`Posició real del sol ara: azimut <b>${fmt(s.az)}°</b>, elevació <b>${fmt(s.el)}°</b>.`;
-  show('mesura');$('sunModal').style.display='flex';
-}
-$('sunOk').onclick=()=>{
-  const c=current();if(!c){toast('Sense dades de sensors');return}
-  if(c.spread>2){toast('Mantén el mòbil quiet');return}
-  const s=sunPos(new Date(),S.lat,S.lon);
-  const off=wrap180(s.az-c.magAz), elo=s.el-c.el;
-  S.sunAzOff=+off.toFixed(2);S.elOff=+elo.toFixed(2);S.azMode='sun';
-  S.sunCalInfo={t:Date.now(),sunAz:s.az,sunEl:s.el};S._v=(S._v||0)+1;save();fillSettings();
-  $('sunModal').style.display='none';
-  let t=`Calibrat: correcció d'azimut ${fmt(off)}°, d'elevació ${fmt(elo)}°`;
-  if(Math.abs(off-(+S.decl||0))>10)t+='. ⚠ Desviació gran: calibra la brúixola (fes un «8») i repeteix';
-  if(Math.abs(elo)>5)t+='. ⚠ Error d\'elevació gran: revisa que apuntes bé';
-  toast(t,5000);
-};
-$('sunCancel').onclick=()=>$('sunModal').style.display='none';
-$('btnSun').onclick=openSun;$('btnSun2').onclick=openSun;
-$('btnSunReset').onclick=()=>{S.sunAzOff=null;S.sunCalInfo=null;S.azMode='decl';S.elOff=0;S._v=(S._v||0)+1;save();fillSettings();toast('Calibratge solar esborrat')};
-
-/* ---------- Ajustos ---------- */
-function fillSettings(){
-  $('lat').value=S.lat??'';$('lon').value=S.lon??'';$('site').value=S.site||'';$('decl').value=S.decl;$('azMode').value=S.azMode;
-  $('elOff').value=S.elOff;$('maxGap').value=S.maxGap;$('gapMode').value=S.gapMode;$('smooth').value=S.smooth;$('pvStep').value=S.pvStep;
-  $('sunInfo').innerHTML=S.sunAzOff!=null?`<small>☀ Calibratge solar (${new Date(S.sunCalInfo.t).toLocaleString('ca')}): correcció d'azimut <b>${fmt(S.sunAzOff)}°</b> respecte a la brúixola. Recalibra si canvies de lloc o de mòbil.</small>`:'<small>Sense calibratge solar.</small>';
-}
-[['lat','num'],['lon','num'],['site','str'],['decl','num'],['azMode','str'],['elOff','num'],['maxGap','num'],['gapMode','str'],['smooth','num'],['pvStep','num']].forEach(([k,t])=>{
-  $(k).addEventListener('change',()=>{const v=$(k).value;S[k]=t==='num'?(v===''?(k==='lat'||k==='lon'?null:0):parseFloat(v)):v;S._v=(S._v||0)+1;save();fillSettings()});
-});
-$('btnGps').onclick=()=>gps(false);
-
-/* ---------- Exportació ---------- */
-function fname(ext){const s=(S.site||'horitzo').normalize('NFD').replace(/[^\w-]+/g,'_');return s+'_'+new Date().toISOString().slice(0,10)+'.'+ext}
-function download(name,text,type='text/plain'){
-  const b=text instanceof Blob?text:new Blob([text],{type:type+';charset=utf-8'});
-  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();
-  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast('Descarregat: '+name);
-}
-function needPts(){if(S.points.length<2){toast('Calen almenys 2 punts',2500);return false}return true}
-const pvValues=()=>profile(+S.pvStep||5).map(p=>p.h.toFixed(1));
-$('exPvgis').onclick=()=>{if(needPts())download(fname('txt').replace('.txt','_pvgis.txt'),pvValues().join('\n')+'\n')};
-$('exPvgisCopy').onclick=async()=>{if(!needPts())return;const t=pvValues().join(',');try{await navigator.clipboard.writeText(t);toast('Copiat ('+pvValues().length+' valors)')}catch(e){prompt('Copia aquests valors:',t)}};
-$('exPvgisApi').onclick=()=>{if(!needPts())return;if(S.lat==null){toast('Cal la ubicació');return}
-  const url=`https://re.jrc.ec.europa.eu/api/v5_3/PVcalc?lat=${S.lat}&lon=${S.lon}&peakpower=1&loss=14&optimalangles=1&usehorizon=1&userhorizon=${pvValues().join(',')}&outputformat=basic`;
-  window.open(url,'_blank');};
-$('exPvsyst').onclick=()=>{if(!needPts())return;
-  // PVsyst: azimut amb Sud = 0°, Est negatiu, Oest positiu
-  const rows=[];for(let a=-180;a<=180;a+=+S.pvStep||5){rows.push(a.toFixed(1)+';'+Math.max(0,horizonAt(a+180)).toFixed(1))}
-  download(fname('csv').replace('.csv','_pvsyst.csv'),'Azimuth;Height\n'+rows.join('\n')+'\n','text/csv')};
-$('exSam').onclick=()=>{if(!needPts())return;
-  // SAM: taula «Azimuth by altitude» de pèrdues de feix (%), azimut N=0 horari, cada 10°
-  const az=[];for(let a=0;a<=360;a+=10)az.push(a);
-  let out='0,'+az.join(',')+'\n';
-  for(let al=90;al>=0;al-=10){out+=al+','+az.map(a=>{const h=Math.max(horizonAt(a-5),horizonAt(a),horizonAt(a+5));return al<h?100:0}).join(',')+'\n'}
-  download(fname('csv').replace('.csv','_sam.csv'),out,'text/csv')};
-$('exCsv').onclick=()=>{if(!needPts())return;
-  const head=`# Horitzó Solar - perfil d'horitzó\n# Lloc: ${S.site||''} lat=${S.lat??''} lon=${S.lon??''}\n# Azimut: graus des del nord geogràfic, sentit horari (0=N,90=E,180=S,270=O)\n`;
-  download(fname('csv'),head+'azimut_deg,elevacio_deg\n'+profile(1).map(p=>p.az+','+p.h.toFixed(2)).join('\n')+'\n','text/csv')};
-$('exRaw').onclick=()=>{if(!S.points.length)return toast('No hi ha punts');
-  download(fname('csv').replace('.csv','_punts.csv'),'n,azimut_geo_deg,elevacio_deg,azimut_magnetic_brut_deg,elevacio_brut_deg,data\n'+
-  S.points.map((p,i)=>[i+1,trueAz(p).toFixed(2),corrEl(p).toFixed(2),p.magAz,p.el,new Date(p.t).toISOString()].join(',')).join('\n')+'\n','text/csv')};
-$('exJson').onclick=()=>download(fname('json'),JSON.stringify({app:'horitzo-solar',v:1,...S},null,1),'application/json');
-$('imJson').onclick=()=>$('fileIn').click();
-$('fileIn').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(!Array.isArray(j.points))throw 0;
-  S=Object.assign({},DEF,j);delete S.app;S._v=(S._v||0)+1;save();fillSettings();renderPoints();toast('Projecte carregat ('+S.points.length+' punts)')}catch(_){toast('Fitxer no vàlid')}e.target.value=''};
-$('btnPng').onclick=()=>{const c=document.createElement('canvas');drawChart(c,1400,700);c.toBlob(b=>download(fname('png'),b),'image/png')};
-
-/* ---------- Navegació ---------- */
-function show(v){
-  document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
-  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
-  if(v==='grafic'){drawChart($('chart'));renderStats()}
-  if(v==='punts')renderPoints();
-  if(v==='ajustos'||v==='exporta')fillSettings();
-}
-$('nav').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)};
-addEventListener('resize',()=>{if($('v-grafic').classList.contains('on'))drawChart($('chart'))});
-$('btnStart').onclick=start;
-$('shoot').onclick=capture;
-document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'){try{if('wakeLock' in navigator)await navigator.wakeLock.request('screen')}catch(e){}}});
-fillSettings();
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-</script>
+<script src="calc.js"></script>
+<script src="app.js"></script>
+<script src="tutorial.js"></script>
 </body>
 </html>
